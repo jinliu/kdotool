@@ -141,6 +141,7 @@ Window Action Commands:
         BELOW - show window below all others
         SKIP_TASKBAR - hides the window from the taskbar
         SKIP_PAGER - hides the window from the window pager
+        SKIP_SWITCHER - hides the window from the task switcher
         FULLSCREEN - makes window fullscreen
         SHADED - rolls the window up
         DEMANDS_ATTENTION - marks window urgent or needing attention

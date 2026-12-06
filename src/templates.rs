@@ -228,6 +228,7 @@ pub const WINDOWSTATE_PROPERTIES: phf::Map<&'static str, &'static str> = phf::ph
     "below" => "keepBelow",
     "skip_taskbar" => "skipTaskbar",
     "skip_pager" => "skipPager",
+    "skip_switcher" => "skipSwitcher",
     "fullscreen" => "fullScreen",
     "shaded" => "shade",
     "demands_attention" => "demandsAttention",

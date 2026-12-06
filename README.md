@@ -95,6 +95,7 @@ These commands either take a window-id argument, or use the window stack.
     - below
     - skip_taskbar
     - skip_pager
+    - skip_switcher
     - fullscreen
     - shaded
     - demands_attention
