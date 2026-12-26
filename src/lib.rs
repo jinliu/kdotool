@@ -11,6 +11,9 @@ use dbus::{
 };
 use serde::{Deserialize, Serialize};
 
+mod scripting;
+use scripting::load_script;
+
 mod templates;
 use templates::{SCRIPT_FOOTER, SCRIPT_HEADER};
 
@@ -142,11 +145,10 @@ pub(crate) fn run_script(
     script_file.write_all(script_contents.as_bytes())?;
     let script_file_path = script_file.into_temp_path();
 
-    let script_id: i32;
-    (script_id,) = kwin_proxy.method_call(
-        "org.kde.kwin.Scripting",
-        "loadScript",
-        (script_file_path.to_str().unwrap(), &context.script_name),
+    let script_id = load_script(
+        &kwin_proxy,
+        script_file_path.to_str().unwrap(),
+        &context.script_name,
     )?;
     if script_id < 0 {
         return Err(anyhow!(
