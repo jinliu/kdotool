@@ -7,6 +7,9 @@ use parser::*;
 mod help;
 use help::*;
 
+mod scripting;
+use scripting::load_script;
+
 use std::io::Write;
 use std::process::Command;
 use std::sync::mpsc;
@@ -773,11 +776,10 @@ fn main() -> anyhow::Result<()> {
     }
 
     log::debug!("===== Load script into KWin =====");
-    let script_id: i32;
-    (script_id,) = kwin_proxy.method_call(
-        "org.kde.kwin.Scripting",
-        "loadScript",
-        (script_file_path.to_str().unwrap(), &context.script_name),
+    let script_id = load_script(
+        &kwin_proxy,
+        script_file_path.to_str().unwrap(),
+        &context.script_name,
     )?;
     if script_id < 0 {
         return Err(anyhow!(

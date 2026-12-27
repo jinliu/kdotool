@@ -105,3 +105,42 @@ fn shortcut_registration_completes_without_running_action() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("Shortcut registered:"));
     assert!(output.stderr.is_empty(), "{:?}", output);
 }
+
+#[test]
+#[ignore = "requires a KDE Plasma 6 session"]
+fn works_after_another_script_was_unloaded() {
+    let conn = dbus::blocking::Connection::new_session().unwrap();
+    let proxy = conn.with_proxy(
+        "org.kde.KWin",
+        "/Scripting",
+        std::time::Duration::from_secs(5),
+    );
+    let file = tempfile::NamedTempFile::new().unwrap();
+    let path = file.path().to_str().unwrap();
+    let names = ["first", "second", "third", "fourth"]
+        .map(|name| format!("kdotool-id-test-{name}-{}", std::process::id()));
+    for name in &names {
+        let _: (i32,) = proxy
+            .method_call("org.kde.kwin.Scripting", "loadScript", (path, name))
+            .unwrap();
+    }
+    // KWin now counts two scripts less, so the next two IDs are those of the last two scripts.
+    for name in &names[..2] {
+        let _: (bool,) = proxy
+            .method_call("org.kde.kwin.Scripting", "unloadScript", (name,))
+            .unwrap();
+    }
+    let output = Command::new(env!("CARGO_BIN_EXE_kdotool"))
+        .args(["kwinscript", "--inline", "output_result('ok');"])
+        .output()
+        .unwrap();
+    let still_loaded = names[2..].iter().all(|name| {
+        let (loaded,): (bool,) = proxy
+            .method_call("org.kde.kwin.Scripting", "unloadScript", (name,))
+            .unwrap();
+        loaded
+    });
+    assert!(output.status.success(), "{:?}", output);
+    assert_eq!(output.stdout, b"ok\n");
+    assert!(still_loaded);
+}
